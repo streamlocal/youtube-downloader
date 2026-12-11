@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://i.ytimg.com; base-uri 'none'; form-action 'none'">
+  <title>YouTube Downloader</title>
+  <link rel="stylesheet" href="app.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <div class="app-title"><span class="icon icon-brand"></span><span>YouTube Downloader</span></div>
+      <button class="folder-button" id="folder" title="Change download folder"><span class="icon icon-folder"></span><span id="folderName">Downloads</span><span class="icon icon-chevron-down"></span></button>
+    </header>
+    <main class="workspace">
+      <section class="setup" aria-labelledby="title">
+        <div class="intro">
+          <h1 id="title">Download a video</h1>
+          <p>Paste a YouTube link, then pick the quality you want.</p>
+        </div>
+        <form id="linkForm" novalidate>
+          <label class="section-label" for="link">YouTube link</label>
+          <div class="link-field">
+            <span class="icon icon-link"></span>
+            <input id="link" type="url" autofocus placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-describedby="linkMessage">
+            <button id="paste" class="small-button" type="button">Paste</button>
+          </div>
+          <p id="linkMessage" class="inline-message" role="status" hidden></p>
+        </form>
+        <div class="preview">
+          <div class="poster"><span class="icon icon-play"></span><img id="thumbnail" alt="" hidden></div>
+          <div class="video-details">
+            <h2 id="videoTitle">Video preview</h2>
+            <p id="videoMeta">Add a link to load the video.</p>
+          </div>
+          <span id="videoDuration" class="duration" hidden></span>
+        </div>
+        <fieldset class="quality">
+          <legend class="section-label">Video quality</legend>
+          <div id="formats" class="format-list">
+            <div class="format-placeholder"><span class="icon icon-screen"></span> Available resolutions will appear here.</div>
+          </div>
+        </fieldset>
+        <button class="primary" id="download" disabled><span class="icon icon-download"></span><span id="downloadLabel">Download video</span></button>
+      </section>
+      <section class="transfer" id="transfer" data-state="idle" aria-labelledby="transferTitle">
+        <div class="transfer-header">
+          <h2 id="transferTitle"><span class="icon icon-activity"></span>Download status</h2>
+          <span class="phase" id="phase"><span></span><b>Standby</b></span>
+        </div>
+        <div class="visual">
+          <canvas id="ring" aria-hidden="true"></canvas>
+          <div class="ring-label">
+            <span class="icon icon-download" id="ringIcon"></span>
+            <div class="ring-number" id="ringNumber" hidden><span>0</span><small>%</small></div>
+            <p id="ringCaption">Ready for a link</p>
+          </div>
+        </div>
+        <div class="transfer-data">
+          <div class="metric-row">
+            <div class="metric"><span>Transferred</span><strong id="bytes">—</strong></div>
+            <div class="metric"><span>Speed</span><strong id="speed">—</strong></div>
+            <div class="metric"><span>Time left</span><strong id="remaining">—</strong></div>
+          </div>
+          <div class="history">
+            <div><span>Speed over time</span><strong id="historyMax" hidden></strong></div>
+            <canvas id="chart" role="img" aria-label="Download speed over time"></canvas>
+          </div>
+        </div>
+        <div class="transfer-bottom">
+          <span class="file-icon icon icon-file"></span>
+          <div><strong id="statusTitle">No active download</strong><p id="statusDetail">Transfer details will appear here.</p></div>
+          <button class="small-button" id="transferAction" hidden></button>
+        </div>
+        <span id="announcement" class="sr-only" role="status"></span>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

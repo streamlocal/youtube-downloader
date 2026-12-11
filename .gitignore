@@ -1,0 +1,25 @@
+# Bundled third-party binaries (fetched via scripts/fetch-tools.sh)
+tools/deno
+tools/yt-dlp_macos
+tools/lgpl/ffmpeg
+
+# Build outputs
+dist/
+*.app/
+*.zip
+*.dSYM/
+
+# Test fixtures & verification outputs
+tests/*/*.mp4
+tests/*/*.m4a
+tests/*/*.png
+tests/*.png
+tests/*/recovery/
+tests/*/.youtube-download-*/
+tests/*/info.json
+tests/*/mode
+tests/resume-store-check/check
+tests/resume-store-check/fixture/
+
+# macOS metadata
+.DS_Store
