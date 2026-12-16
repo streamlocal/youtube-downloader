@@ -1,13 +1,20 @@
-# Bundled third-party binaries (fetched via scripts/fetch-tools.sh)
+# Bundled third-party binaries (fetched via scripts/fetch-tools.sh or scripts/fetch-tools.ps1)
 tools/deno
+tools/deno.exe
 tools/yt-dlp_macos
+tools/yt-dlp.exe
 tools/lgpl/ffmpeg
+tools/lgpl/ffmpeg.exe
+tools/lgpl/win-licenses/
 
 # Build outputs
 dist/
 *.app/
 *.zip
 *.dSYM/
+windows/*/bin/
+windows/*/obj/
+windows/YouTubeDownloader/Assets/AppIcon.ico
 
 # Test fixtures & verification outputs
 tests/*/*.mp4
@@ -20,6 +27,8 @@ tests/*/info.json
 tests/*/mode
 tests/resume-store-check/check
 tests/resume-store-check/fixture/
+tests/win-*/
 
-# macOS metadata
+# macOS / Windows metadata
 .DS_Store
+Thumbs.db
