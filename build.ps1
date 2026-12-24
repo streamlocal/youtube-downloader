@@ -2,6 +2,7 @@
     [string]$Output = "",
     [string]$Configuration = "Release",
     [string]$DefineConstants = "",
+    [switch]$SkipInstaller,
     [switch]$SkipZip
 )
 
@@ -10,6 +11,14 @@ $ErrorActionPreference = "Stop"
 $project = $PSScriptRoot
 if ([string]::IsNullOrWhiteSpace($Output)) {
     $Output = Join-Path $project "dist\YouTube Downloader"
+}
+$Output = [System.IO.Path]::GetFullPath($Output).TrimEnd('\')
+
+$csprojPath = Join-Path $project "windows\YouTubeDownloader\YouTubeDownloader.csproj"
+[xml]$csproj = Get-Content -Path $csprojPath
+$appVersion = ($csproj.Project.PropertyGroup.Version | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -First 1)
+if ([string]::IsNullOrWhiteSpace($appVersion)) {
+    throw "Could not determine <Version> from $csprojPath"
 }
 
 $ytDlp = Join-Path $project "tools\yt-dlp.exe"
@@ -77,9 +86,31 @@ Archive: ffmpeg-n8.1.4-24-ge1b5b997de-win64-lgpl-8.1.zip
 SHA-256: 9c1d54e73a86353e3b0e3e93c4d022738d55dbd72d58878ed83742b1e9428891
 "@ | Set-Content -Path (Join-Path $ffmpegNoticesOut "BUILDINFO.txt") -Encoding UTF8
 
+$distDir = Split-Path -Parent $Output
+
+if (-not $SkipInstaller) {
+    $isccCandidates = @()
+    $isccOnPath = Get-Command "ISCC.exe" -ErrorAction SilentlyContinue
+    if ($isccOnPath) { $isccCandidates += $isccOnPath.Source }
+    if (${env:ProgramFiles(x86)}) { $isccCandidates += Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe" }
+    if ($env:ProgramFiles) { $isccCandidates += Join-Path $env:ProgramFiles "Inno Setup 6\ISCC.exe" }
+    if ($env:LOCALAPPDATA) { $isccCandidates += Join-Path $env:LOCALAPPDATA "Programs\Inno Setup 6\ISCC.exe" }
+
+    $iscc = $isccCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if (-not $iscc) {
+        throw "Inno Setup 6 compiler (ISCC.exe) not found. Install Inno Setup 6 or pass -SkipInstaller."
+    }
+
+    $issPath = Join-Path $project "windows\installer\YouTubeDownloader.iss"
+    $setupBase = "YouTube-Downloader-$appVersion-win64-setup"
+    $setupPath = Join-Path $distDir "$setupBase.exe"
+    Write-Host "Building installer $setupPath..."
+    & $iscc "/DMyAppVersion=$appVersion" "/DSourceDir=$Output" "/O$distDir" "/F$setupBase" $issPath
+    if ($LASTEXITCODE -ne 0) { throw "Inno Setup build failed" }
+}
+
 if (-not $SkipZip) {
-    $distDir = Split-Path -Parent $Output
-    $zipPath = Join-Path $distDir "YouTube-Downloader-1.4-win64.zip"
+    $zipPath = Join-Path $distDir "YouTube-Downloader-$appVersion-win64.zip"
     if (Test-Path $zipPath) { Remove-Item -Force $zipPath }
     Write-Host "Creating $zipPath..."
     Compress-Archive -Path $Output -DestinationPath $zipPath -CompressionLevel Optimal

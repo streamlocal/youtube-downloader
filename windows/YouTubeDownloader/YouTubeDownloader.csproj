@@ -9,9 +9,9 @@
     <AssemblyName>YouTubeDownloader</AssemblyName>
     <RootNamespace>YouTubeDownloader</RootNamespace>
     <Product>YouTube Downloader</Product>
-    <Version>1.4.0</Version>
-    <FileVersion>1.4.0.5</FileVersion>
-    <AssemblyVersion>1.4.0.0</AssemblyVersion>
+    <Version>1.4.2</Version>
+    <FileVersion>1.4.2.0</FileVersion>
+    <AssemblyVersion>1.4.2.0</AssemblyVersion>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
 

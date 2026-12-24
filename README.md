@@ -2,6 +2,13 @@
 
 A native macOS (Apple Silicon / `arm64`, macOS 13+) SwiftUI and Windows (x64, Windows 10/11) .NET 9 WPF desktop app for downloading YouTube videos with quality selection, file size estimation, drag-and-drop links, completion notifications, and crash-safe resume recovery.
 
+## Download
+
+Get the latest builds from the [Releases](https://github.com/streamlocal/youtube-downloader/releases/latest) page:
+
+- **macOS (Apple Silicon / `arm64`, macOS 13+)**: Download `YouTube-Downloader-1.4-arm64.zip`, unzip it, and move `YouTube Downloader.app` into `Applications`. (The bundle is ad-hoc signed; if macOS blocks the first launch, Control-click the app and choose **Open**, or allow it in **System Settings → Privacy & Security**.)
+- **Windows 10/11 (`x64`)**: Download and run `YouTube-Downloader-1.4.2-win64-setup.exe`. It installs to `C:\Program Files\YouTube Downloader` with a Start Menu shortcut, optional Desktop shortcut, and uninstaller in **Settings → Apps**. (A portable `.zip` is also attached if you prefer not to install.)
+
 ## Features
 
 - **Native Desktop UI**: Clean single-window interface (`DownloaderView.swift` on macOS, `windows/YouTubeDownloader/MainWindow.xaml` with Windows 11 Fluent system theme on Windows) with paste button, drag-and-drop YouTube link support, video preview, and live transfer progress/speed chart.
@@ -28,7 +35,8 @@ A native macOS (Apple Silicon / `arm64`, macOS 13+) SwiftUI and Windows (x64, Wi
 - `windows/YouTubeDownloader/` — .NET 9 WPF Fluent desktop app (`App.xaml`, `MainWindow.xaml`, `DownloaderViewModel.cs`, `Downloader.cs`, `ResumeStore.cs`, `CompletionNotifications.cs`, `DroppedVideoLink.cs`)
 - `windows/IconGenerator/` — programmatic WPF `DrawingVisual` generator for multi-resolution `AppIcon.ico` matching `Assets.swift`
 - `windows/YouTubeDownloader.Tests/` — unit tests for resume store locking/save checkpoints, URL normalization, format selection, and Windows certificate store export
-- `build.ps1` — publishes a self-contained single-file `YouTubeDownloader.exe` into `dist/YouTube Downloader/` (with `tools/` and `Third-Party/`) and creates `dist/YouTube-Downloader-1.4-win64.zip`
+- `windows/installer/YouTubeDownloader.iss` — Inno Setup 6 installer script (installs to `C:\Program Files\YouTube Downloader` with shortcuts and uninstaller)
+- `build.ps1` — publishes a self-contained single-file `YouTubeDownloader.exe` into `dist/YouTube Downloader/` (with `tools/` and `Third-Party/`), compiles `dist/YouTube-Downloader-<version>-win64-setup.exe` with Inno Setup 6, and creates `dist/YouTube-Downloader-<version>-win64.zip`
 - `scripts/fetch-tools.ps1` — downloads and SHA-256 verifies pinned Windows `yt-dlp.exe`, `deno.exe`, and LGPL `ffmpeg.exe` binaries
 
 ### Shared
@@ -62,9 +70,10 @@ Or specify a custom output `.app` path (and optional compiler flags like `-DVERI
 Requirements:
 - Windows 10/11 (x64)
 - .NET 9 SDK (`dotnet`)
+- [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`ISCC.exe`, optional if passing `-SkipInstaller`)
 - `curl.exe` (built into Windows 10/11)
 
-Build the self-contained Windows bundle and zip (defaults to `dist\YouTube Downloader` and `dist\YouTube-Downloader-1.4-win64.zip`):
+Build the self-contained Windows bundle, installer, and portable zip (defaults to `dist\YouTube Downloader`, `dist\YouTube-Downloader-1.4.2-win64-setup.exe`, and `dist\YouTube-Downloader-1.4.2-win64.zip`):
 
 ```powershell
 .\scripts\fetch-tools.ps1
